@@ -1,6 +1,6 @@
-# Voir Ensemble
+# Finding way
 
-Solidarity mobile app connecting visually impaired people with nearby sighted volunteers for support missions.
+Mono repo struct with supabase
 
 ## Tech Stack
 
