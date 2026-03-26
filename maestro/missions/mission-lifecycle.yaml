@@ -1,0 +1,248 @@
+# ---------------------------------------------------------------------------
+# Maestro E2E: Full mission lifecycle
+# Tests the complete flow from request creation to completion and feedback.
+# This simulates interactions between beneficiary and volunteer.
+# ---------------------------------------------------------------------------
+appId: com.voirensemble.mobile
+name: "Cycle de vie complet d'une mission"
+
+---
+
+# ===========================================================================
+# PHASE 1: Beneficiary creates a help request
+# ===========================================================================
+
+- launchApp
+- assertVisible:
+    id: "home-map"
+
+# Create a new help request
+- tapOn:
+    text: "Besoin d'un coup de main"
+- assertVisible:
+    text: "Nouvelle demande"
+
+- tapOn:
+    text: "Lecture"
+- tapOn:
+    text: "Continuer"
+
+- tapOn:
+    text: "Texte"
+- tapOn:
+    id: "input-description"
+- inputText: "Besoin d'aide pour lire mon courrier administratif. Plusieurs documents importants a trier."
+
+- tapOn:
+    id: "input-date"
+- tapOn:
+    text: "Demain"
+
+- tapOn:
+    id: "input-time-start"
+- inputText: "14:00"
+- tapOn:
+    id: "input-time-end"
+- inputText: "15:00"
+
+- tapOn:
+    id: "input-location"
+- tapOn:
+    id: "location-search"
+- inputText: "5 avenue des Champs-Elysees, Paris"
+- tapOn:
+    id: "location-suggestion"
+    index: 0
+- tapOn:
+    text: "Confirmer le lieu"
+
+- tapOn:
+    text: "Suivant"
+- tapOn:
+    text: "Envoyer la demande"
+
+- assertVisible:
+    text: "Demande envoyee"
+    timeout: 5000
+
+# ===========================================================================
+# PHASE 2: Volunteer sees and accepts the request
+# ===========================================================================
+
+# Switch to volunteer context (relaunch with volunteer account)
+- stopApp
+- launchApp:
+    arguments:
+      user: "volunteer-test@voir-ensemble.fr"
+      password: "Testpass1!"
+
+- assertVisible:
+    id: "home-map"
+    timeout: 10000
+
+# Volunteer sees the mission notification or finds it on map
+- tapOn:
+    id: "mission-notification"
+    optional: true
+
+# Alternative: navigate to the request from missions list
+- tapOn:
+    text: "Mes missions"
+    optional: true
+- tapOn:
+    text: "Disponibles"
+    optional: true
+
+# Tap on the mission
+- tapOn:
+    text: "lire mon courrier"
+    optional: true
+
+# Step: Volunteer wants to help
+- tapOn:
+    text: "Vouloir aider"
+- assertVisible:
+    text: "Proposer un horaire"
+
+# Propose a time slot
+- tapOn:
+    id: "input-time-start"
+- inputText: "14:00"
+- tapOn:
+    id: "input-time-end"
+- inputText: "15:30"
+
+- tapOn:
+    id: "input-message"
+    optional: true
+- inputText: "Bonjour ! Je serai disponible demain apres-midi. A bientot !"
+
+- tapOn:
+    text: "Envoyer la proposition"
+- assertVisible:
+    text: "Proposition envoyee"
+
+# ===========================================================================
+# PHASE 3: Beneficiary accepts the volunteer's proposal
+# ===========================================================================
+
+- stopApp
+- launchApp:
+    arguments:
+      user: "beneficiary-test@voir-ensemble.fr"
+      password: "Testpass1!"
+
+- assertVisible:
+    id: "home-map"
+    timeout: 10000
+
+# Check notification for the proposal
+- tapOn:
+    id: "notification-badge"
+    optional: true
+- tapOn:
+    text: "Proposition"
+    optional: true
+
+# Accept the proposal
+- tapOn:
+    text: "Accepter"
+- assertVisible:
+    text: "Mission confirmee"
+
+# ===========================================================================
+# PHASE 4: Chat opens between participants
+# ===========================================================================
+
+- assertVisible:
+    id: "chat-screen"
+    timeout: 5000
+
+# Verify system message about mission acceptance
+- assertVisible:
+    text: "Mission confirmee"
+
+# Send a message
+- tapOn:
+    id: "chat-input"
+- inputText: "Merci beaucoup ! A demain."
+- tapOn:
+    id: "send-button"
+
+- assertVisible:
+    text: "Merci beaucoup"
+
+# ===========================================================================
+# PHASE 5: Volunteer starts the mission
+# ===========================================================================
+
+- stopApp
+- launchApp:
+    arguments:
+      user: "volunteer-test@voir-ensemble.fr"
+      password: "Testpass1!"
+
+- assertVisible:
+    id: "home-map"
+    timeout: 10000
+
+# Navigate to active mission
+- tapOn:
+    text: "Mes missions"
+- tapOn:
+    text: "lire mon courrier"
+
+# Start the mission
+- tapOn:
+    text: "Demarrer la mission"
+- assertVisible:
+    text: "Mission en cours"
+
+# ===========================================================================
+# PHASE 6: Beneficiary marks the mission as complete
+# ===========================================================================
+
+- stopApp
+- launchApp:
+    arguments:
+      user: "beneficiary-test@voir-ensemble.fr"
+      password: "Testpass1!"
+
+- assertVisible:
+    id: "home-map"
+    timeout: 10000
+
+# Navigate to active mission
+- tapOn:
+    text: "Mes missions"
+- tapOn:
+    text: "lire mon courrier"
+
+# Complete the mission
+- tapOn:
+    text: "Mission terminee"
+- assertVisible:
+    text: "Confirmer la fin"
+
+- tapOn:
+    text: "Confirmer"
+
+# ===========================================================================
+# PHASE 7: Feedback prompt appears
+# ===========================================================================
+
+- assertVisible:
+    text: "Donnez votre avis"
+    timeout: 5000
+
+# Fill in feedback
+- tapOn:
+    id: "feedback-input"
+- inputText: "Tres bonne experience, le benevole etait ponctuel et tres agreable. Merci !"
+
+- tapOn:
+    text: "Envoyer"
+
+- assertVisible:
+    text: "Merci pour votre retour"
+    timeout: 5000

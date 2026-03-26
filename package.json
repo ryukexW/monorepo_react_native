@@ -1,0 +1,32 @@
+{
+  "name": "voir-ensemble",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:mobile": "turbo run dev --filter=@voir-ensemble/mobile",
+    "dev:admin": "turbo run dev --filter=@voir-ensemble/admin",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local > packages/shared/src/types/database.ts",
+    "db:migrate": "supabase migration new",
+    "db:push": "supabase db push",
+    "clean": "turbo run clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.6.1",
+    "@commitlint/config-conventional": "^19.6.0",
+    "lefthook": "^1.11.13",
+    "oxlint": "^0.16.6",
+    "supabase": "^2.22.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.2"
+  },
+  "packageManager": "bun@1.2.5"
+}

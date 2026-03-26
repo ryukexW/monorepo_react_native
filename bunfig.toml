@@ -1,0 +1,5 @@
+[install.cache]
+
+[install]
+# Expo/Metro needs flat node_modules, not bun's binary-linked .bun/ structure
+link-native-bins = false

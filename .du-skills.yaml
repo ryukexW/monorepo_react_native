@@ -1,0 +1,210 @@
+project:
+  name: voir-ensemble
+  client: Institut Pasteur de Lille
+  description: >-
+    Mobile-first accessibility app connecting visually impaired users with
+    sighted volunteers for real-time video assistance, powered by Expo and
+    Supabase with DU Maps for geolocation.
+  repo_url: git@git.volcanly.me:voir-ensemble/monorepo.git
+  monorepo: true
+  workspaces:
+    - apps/mobile
+    - apps/admin
+    - packages/shared
+    - packages/ui
+    - supabase
+
+stack:
+  platform_primary: mobile-first
+  architecture_track: expo
+  frontend:
+    - expo-sdk-55
+    - react-native-0.83
+    - nativewind-v4
+    - expo-router-v4
+    - react-native-reanimated
+    - react-native-gesture-handler
+  backend:
+    - supabase
+    - supabase-edge-functions
+    - supabase-realtime
+    - supabase-storage
+  database:
+    - postgresql-16-postgis
+  languages:
+    - typescript
+  package_manager: bun
+  linter: oxlint
+  formatter: oxfmt
+  type_checker: tsgo
+  container_runtime: podman
+
+du_services:
+  maps:
+    enabled: true
+    url: https://maps.v2.volcanly.me
+    usage: >-
+      DU Maps replaces Google Maps for all geolocation features: volunteer
+      proximity matching, route display for assistance requests, and address
+      geocoding. Integrated via react-native-maplibre-gl with DU Maps tile
+      server.
+  rustfs:
+    enabled: false
+  grabs:
+    enabled: false
+  auth:
+    enabled: false
+    note: Using Supabase Auth instead of DU Auth
+
+audit:
+  accessibility:
+    standard: RGAA-4.1
+    tools:
+      - eslint-plugin-react-native-a11y
+      - react-native-accessibility-engine
+    requirements:
+      - VoiceOver full support (iOS)
+      - TalkBack full support (Android)
+      - Minimum touch targets 48x48dp
+      - Color contrast ratio 4.5:1 minimum
+      - Screen reader navigation for all flows
+      - Haptic feedback for state changes
+  security:
+    - Row Level Security on all Supabase tables
+    - AI liveness detection for volunteer identity verification
+    - Encrypted real-time communication channels
+    - GDPR-compliant data handling
+  performance:
+    - Cold start under 3 seconds
+    - Video call connection under 5 seconds
+    - Offline-first request queue
+
+tests:
+  unit:
+    runner: jest
+    config: jest.config.ts
+    coverage_threshold: 80
+  integration:
+    runner: jest
+    focus:
+      - Supabase RLS policies
+      - Edge Function endpoints
+      - Real-time subscription flows
+  e2e:
+    runner: maestro
+    focus:
+      - Assistance request flow (visually impaired user)
+      - Assistance acceptance flow (volunteer)
+      - Video call lifecycle
+      - Onboarding and identity verification
+
+gitflow:
+  default_branch: dev
+  production_branch: main
+  merge_strategy: fast-forward-only
+  branch_pattern: "^(feat|fix|chore|docs|refactor|test|perf|ci|style|revert)/[a-z0-9._-]+$"
+  commit_convention: conventional-commits
+  ci_platform: gitlab-ci
+
+scaffold:
+  apps:
+    mobile:
+      framework: expo-sdk-55
+      router: expo-router-v4
+      styling: nativewind-v4
+      state: zustand
+      package: "@voir-ensemble/mobile"
+    admin:
+      framework: expo-sdk-55
+      router: expo-router-v4
+      styling: nativewind-v4
+      package: "@voir-ensemble/admin"
+  packages:
+    shared:
+      purpose: Types, constants, validation schemas, Supabase client
+      package: "@voir-ensemble/shared"
+    ui:
+      purpose: Accessible UI component library with NativeWind
+      package: "@voir-ensemble/ui"
+  supabase:
+    migrations: supabase/migrations/
+    edge_functions: supabase/functions/
+    seed: supabase/seed.sql
+    config: supabase/config.toml
+
+decisions:
+  - id: DEC-001
+    title: DU Maps over Google Maps
+    context: >-
+      The project requires geolocation for volunteer proximity matching and
+      route visualization. Google Maps has licensing costs and privacy concerns.
+    decision: >-
+      Use DU Maps (maps.v2.volcanly.me) with react-native-maplibre-gl as the
+      rendering layer. DU Maps provides self-hosted tile serving compatible
+      with MapLibre GL.
+    consequences:
+      - No Google Maps API costs or vendor lock-in
+      - Full control over map data and tile serving
+      - MapLibre GL Native provides excellent React Native support
+      - Must handle offline tile caching ourselves
+
+  - id: DEC-002
+    title: Supabase over custom backend
+    context: >-
+      The app needs auth, real-time subscriptions (video call signaling),
+      file storage (profile photos, verification documents), and a PostgreSQL
+      database with PostGIS.
+    decision: >-
+      Use Supabase as the unified backend platform. Edge Functions handle
+      server-side logic (liveness detection, push notifications, email).
+    consequences:
+      - Rapid development with built-in auth, realtime, storage
+      - Row Level Security for data access control
+      - Edge Functions for serverless compute
+      - Single platform to manage instead of multiple services
+
+  - id: DEC-003
+    title: NativeWind v4 for accessible styling
+    context: >-
+      The app requires extensive accessibility customization (large text,
+      high contrast, custom spacing) while maintaining a consistent design
+      system.
+    decision: >-
+      Use NativeWind v4 (Tailwind CSS for React Native) with a custom
+      accessible theme system that supports dynamic scaling and high-contrast
+      mode.
+    consequences:
+      - Familiar Tailwind utility classes
+      - CSS variables for dynamic theme switching
+      - Must build custom accessible theme provider
+      - Works with both Expo web and native platforms
+
+  - id: DEC-004
+    title: Expo SDK 55 with expo-router v4
+    context: >-
+      Need a cross-platform framework that supports iOS, Android, and web
+      with file-based routing, deep linking for assistance requests, and
+      OTA updates.
+    decision: >-
+      Use Expo SDK 55 with expo-router v4 for file-based routing. EAS Build
+      for native builds and EAS Update for OTA deployment.
+    consequences:
+      - File-based routing simplifies navigation
+      - EAS Update enables hotfixes without app store review
+      - Expo modules ecosystem for camera, haptics, etc.
+      - Some native modules may need custom dev client
+
+  - id: DEC-005
+    title: AI liveness detection for volunteer verification
+    context: >-
+      Volunteer identity must be verified to protect visually impaired users.
+      A simple selfie upload is insufficient as it can be spoofed.
+    decision: >-
+      Integrate an AI-powered liveness detection service via Supabase Edge
+      Function. Volunteers must pass a live face check during onboarding
+      before being approved.
+    consequences:
+      - Higher trust and safety for visually impaired users
+      - Additional onboarding friction for volunteers
+      - External API dependency for liveness checks
+      - Must handle edge cases (poor lighting, older devices)

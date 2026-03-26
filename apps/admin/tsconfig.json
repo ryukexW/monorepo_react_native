@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "baseUrl": ".",
+    "paths": {
+      "@voir-ensemble/shared": ["../../packages/shared/src/index.ts"],
+      "@voir-ensemble/shared/*": ["../../packages/shared/src/*"],
+      "@voir-ensemble/ui": ["../../packages/ui/src/index.ts"],
+      "@voir-ensemble/ui/*": ["../../packages/ui/src/*"],
+      "@voir-ensemble/hooks": ["../../packages/hooks/src/index.ts"],
+      "@voir-ensemble/hooks/*": ["../../packages/hooks/src/*"],
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "nativewind-env.d.ts"
+  ],
+  "exclude": ["node_modules", "dist", ".expo", ".turbo"]
+}

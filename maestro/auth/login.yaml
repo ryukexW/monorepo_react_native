@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------------------
+# Maestro E2E: Login flow
+# Tests email/password login and asserts the home map is visible.
+# ---------------------------------------------------------------------------
+appId: com.voirensemble.mobile
+name: "Connexion - email et mot de passe"
+
+---
+
+# Step 1: Launch the app
+- launchApp
+
+# Step 2: Assert we're on the welcome/login screen
+- assertVisible:
+    text: "Connexion"
+
+# Step 3: Enter email
+- tapOn:
+    id: "input-email"
+- inputText: "testuser@voir-ensemble.fr"
+
+# Step 4: Enter password
+- tapOn:
+    id: "input-password"
+- inputText: "Testpass1!"
+
+# Step 5: Tap login button
+- tapOn:
+    text: "Se connecter"
+
+# Step 6: Wait for login to complete and assert home map visible
+- assertVisible:
+    id: "home-map"
+    timeout: 10000
+
+# Step 7: Verify key home screen elements are present
+- assertVisible:
+    text: "Filtrer"

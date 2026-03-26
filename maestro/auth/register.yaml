@@ -1,0 +1,152 @@
+# ---------------------------------------------------------------------------
+# Maestro E2E: Full registration flow
+# Tests the complete onboarding from signup through to the home map screen.
+# ---------------------------------------------------------------------------
+appId: com.voirensemble.mobile
+name: "Inscription complete - du formulaire a la carte"
+
+---
+
+# Step 1: Launch the app and land on the welcome screen
+- launchApp
+
+# Step 2: Tap the registration button
+- tapOn:
+    text: "Inscrivez-vous"
+- assertVisible:
+    text: "Creer un compte"
+
+# Step 3: Fill in the registration form
+- tapOn:
+    id: "input-name"
+- inputText: "Marie Dupont"
+
+- tapOn:
+    id: "input-email"
+- inputText: "marie.dupont+test@example.com"
+
+- tapOn:
+    id: "input-password"
+- inputText: "Testpass1!"
+
+- tapOn:
+    id: "input-pronouns"
+- inputText: "elle"
+
+# Step 4: Submit the form
+- tapOn:
+    text: "Continuer"
+- assertVisible:
+    text: "Verification"
+
+# Step 5: OTP verification screen
+- assertVisible:
+    text: "Code de verification"
+- assertVisible:
+    text: "Un code a ete envoye"
+
+# Enter mock OTP code (6 digits)
+- tapOn:
+    id: "otp-input-0"
+- inputText: "1"
+- tapOn:
+    id: "otp-input-1"
+- inputText: "2"
+- tapOn:
+    id: "otp-input-2"
+- inputText: "3"
+- tapOn:
+    id: "otp-input-3"
+- inputText: "4"
+- tapOn:
+    id: "otp-input-4"
+- inputText: "5"
+- tapOn:
+    id: "otp-input-5"
+- inputText: "6"
+
+- tapOn:
+    text: "Verifier"
+- assertVisible:
+    text: "Choisir votre role"
+
+# Step 6: Select role (volunteer)
+- tapOn:
+    text: "Benevole"
+- tapOn:
+    text: "Continuer"
+- assertVisible:
+    text: "Verification d'identite"
+
+# Step 7: Identity verification (mock)
+- assertVisible:
+    text: "Document d'identite"
+- tapOn:
+    text: "Prendre une photo"
+
+# Mock camera capture
+- tapOn:
+    text: "Utiliser cette photo"
+
+- assertVisible:
+    text: "Selfie de verification"
+- tapOn:
+    text: "Prendre un selfie"
+- tapOn:
+    text: "Utiliser cette photo"
+
+- tapOn:
+    text: "Soumettre la verification"
+- assertVisible:
+    text: "Charte communautaire"
+
+# Step 8: Accept community charter
+- assertVisible:
+    text: "Respecter la dignite"
+- scrollUntilVisible:
+    element:
+      text: "J'accepte la charte"
+    direction: DOWN
+
+- tapOn:
+    text: "J'accepte la charte"
+- tapOn:
+    text: "Continuer"
+- assertVisible:
+    text: "Configurer votre profil"
+
+# Step 9: Profile setup
+- tapOn:
+    id: "input-bio"
+- inputText: "Benevole passionnee, j'adore aider les autres"
+
+- tapOn:
+    text: "Continuer"
+- assertVisible:
+    text: "Preferences d'accessibilite"
+
+# Step 10: Set accessibility preferences
+- tapOn:
+    text: "Vision normale"
+- tapOn:
+    text: "Taille de texte normale"
+- tapOn:
+    text: "Continuer"
+- assertVisible:
+    text: "Choisir vos services"
+
+# Step 11: Select services
+- tapOn:
+    text: "Transport"
+- tapOn:
+    text: "Lecture"
+- tapOn:
+    text: "Soutien social"
+- tapOn:
+    text: "Terminer"
+
+# Step 12: Assert we arrive at the home map
+- assertVisible:
+    id: "home-map"
+- assertVisible:
+    text: "Filtrer"

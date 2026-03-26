@@ -1,0 +1,72 @@
+# ---------------------------------------------------------------------------
+# Maestro E2E: Find volunteer flow (beneficiary perspective)
+# Tests filtering volunteers on the map by category and distance,
+# tapping a pin to see profile, and initiating a message.
+# ---------------------------------------------------------------------------
+appId: com.voirensemble.mobile
+name: "Recherche de benevole - filtrer et contacter"
+
+---
+
+# Pre-condition: logged in as a beneficiary (malvoyant)
+- launchApp
+- assertVisible:
+    id: "home-map"
+
+# Step 1: Open filters
+- tapOn:
+    text: "Filtrer"
+- assertVisible:
+    text: "Filtres"
+
+# Step 2: Select "Transport" category
+- tapOn:
+    text: "Transport"
+- assertVisible:
+    text: "Transport"
+    enabled: true
+
+# Step 3: Set distance to 10km
+- tapOn:
+    text: "10 km"
+- assertVisible:
+    text: "10 km"
+
+# Step 4: Apply filters
+- tapOn:
+    text: "Appliquer"
+
+# Step 5: Assert map pins are visible after filter applied
+- assertVisible:
+    id: "home-map"
+
+# Wait for volunteer pins to load
+- extendedWaitUntil:
+    visible:
+      id: "volunteer-pin"
+    timeout: 8000
+
+# Step 6: Tap on a volunteer pin
+- tapOn:
+    id: "volunteer-pin"
+    index: 0
+
+# Step 7: Assert profile preview card appears
+- assertVisible:
+    id: "profile-preview"
+- assertVisible:
+    text: "Benevole"
+
+# Verify key profile information is shown
+- assertVisible:
+    id: "preview-name"
+- assertVisible:
+    id: "preview-distance"
+
+# Step 8: Tap "Message" to initiate contact
+- tapOn:
+    text: "Message"
+
+# Step 9: Assert the messaging/mission creation screen opens
+- assertVisible:
+    id: "message-screen"

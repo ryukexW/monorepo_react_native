@@ -1,0 +1,23 @@
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: "*.{ts,tsx,js,jsx}"
+      run: bunx oxlint {staged_files}
+
+commit-msg:
+  commands:
+    commitlint:
+      run: bunx commitlint --edit {1}
+
+pre-push:
+  commands:
+    branch-name:
+      run: |
+        branch=$(git rev-parse --abbrev-ref HEAD)
+        if [ "$branch" = "dev" ]; then exit 0; fi
+        if ! echo "$branch" | grep -qE '^(feat|fix|chore|docs|refactor|test|perf|ci|style|revert)/[a-z0-9._-]+$'; then
+          echo "Branch name '$branch' does not match required pattern."
+          echo "Use: feat|fix|chore|docs|refactor|test|perf|ci|style|revert/<description>"
+          exit 1
+        fi

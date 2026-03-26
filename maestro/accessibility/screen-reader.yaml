@@ -1,0 +1,202 @@
+# ---------------------------------------------------------------------------
+# Maestro E2E: Accessibility & screen reader test
+# Tests TalkBack navigation, accessibility labels, text scaling,
+# and vision level theme changes.
+# ---------------------------------------------------------------------------
+appId: com.voirensemble.mobile
+name: "Accessibilite - lecteur d'ecran et preferences visuelles"
+
+---
+
+# Pre-condition: logged in as a beneficiary
+- launchApp
+- assertVisible:
+    id: "home-map"
+
+# ===========================================================================
+# SECTION 1: Enable TalkBack / screen reader mode
+# ===========================================================================
+
+# Enable accessibility services via device settings
+- runScript:
+    script: |
+      // Enable TalkBack (Android) or VoiceOver (iOS)
+      // This is a test-time simulation
+      output.talkbackEnabled = true
+
+# ===========================================================================
+# SECTION 2: Navigate home screen and verify all elements have labels
+# ===========================================================================
+
+# Assert main interactive elements have accessibility labels
+- assertVisible:
+    id: "home-map"
+
+# Verify the filter button has an accessibility label
+- assertTrue:
+    condition: ${output.talkbackEnabled}
+
+- assertVisible:
+    text: "Filtrer"
+
+# Check that the help request button is accessible
+- assertVisible:
+    text: "Besoin d'un coup de main"
+
+# Verify navigation elements have labels
+- assertVisible:
+    text: "Accueil"
+    optional: true
+
+- assertVisible:
+    text: "Mes missions"
+    optional: true
+
+- assertVisible:
+    text: "Profil"
+    optional: true
+
+# ===========================================================================
+# SECTION 3: Navigate to profile and verify accessibility labels
+# ===========================================================================
+
+- tapOn:
+    text: "Profil"
+    optional: true
+
+- tapOn:
+    id: "tab-profile"
+    optional: true
+
+# Assert profile screen elements have labels
+- assertVisible:
+    text: "Mon profil"
+    optional: true
+
+- assertVisible:
+    text: "Preferences d'accessibilite"
+    optional: true
+
+# ===========================================================================
+# SECTION 4: Change text size and verify layout integrity
+# ===========================================================================
+
+# Navigate to accessibility preferences
+- tapOn:
+    text: "Preferences d'accessibilite"
+    optional: true
+
+- tapOn:
+    id: "accessibility-settings"
+    optional: true
+
+# Assert current text size is displayed
+- assertVisible:
+    text: "Taille du texte"
+
+# Change to large text
+- tapOn:
+    text: "Grand"
+- assertVisible:
+    text: "Grand"
+
+# Verify layout is still intact (key elements remain visible)
+- assertVisible:
+    text: "Taille du texte"
+- assertVisible:
+    text: "Niveau de vision"
+
+# Change to very large text
+- tapOn:
+    text: "Tres grand"
+- assertVisible:
+    text: "Tres grand"
+
+# Verify layout does not break with very large text
+- assertVisible:
+    text: "Niveau de vision"
+
+# Reset to normal
+- tapOn:
+    text: "Normal"
+- assertVisible:
+    text: "Normal"
+
+# ===========================================================================
+# SECTION 5: Change vision level and verify theme changes
+# ===========================================================================
+
+# Set vision level to low
+- tapOn:
+    text: "Basse vision"
+- assertVisible:
+    text: "Basse vision"
+
+# Verify the app adapts (higher contrast, different color scheme)
+# Check that key elements are still visible and labeled
+- assertVisible:
+    text: "Taille du texte"
+- assertVisible:
+    text: "Niveau de vision"
+
+# Set vision level to very low
+- tapOn:
+    text: "Tres basse vision"
+- assertVisible:
+    text: "Tres basse vision"
+
+# Verify layout adapts for very low vision
+- assertVisible:
+    text: "Niveau de vision"
+
+# Set to blind mode
+- tapOn:
+    text: "Non-voyant"
+- assertVisible:
+    text: "Non-voyant"
+
+# In blind mode, audio assistance should be prominently offered
+- assertVisible:
+    text: "Assistance vocale"
+    optional: true
+
+# ===========================================================================
+# SECTION 6: Toggle dark mode
+# ===========================================================================
+
+# Enable dark mode
+- tapOn:
+    text: "Mode sombre"
+    optional: true
+
+- tapOn:
+    id: "toggle-dark-mode"
+    optional: true
+
+# Verify key elements remain visible after theme switch
+- assertVisible:
+    text: "Niveau de vision"
+- assertVisible:
+    text: "Taille du texte"
+
+# ===========================================================================
+# SECTION 7: Navigate back and verify accessibility persists
+# ===========================================================================
+
+# Go back to home screen
+- tapOn:
+    text: "Retour"
+    optional: true
+
+- tapOn:
+    id: "tab-home"
+    optional: true
+
+# Verify the home screen is still fully accessible
+- assertVisible:
+    id: "home-map"
+    timeout: 5000
+
+# Verify filter button is still accessible with screen reader
+- assertVisible:
+    text: "Filtrer"

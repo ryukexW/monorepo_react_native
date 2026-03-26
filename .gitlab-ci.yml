@@ -1,0 +1,160 @@
+stages:
+  - lint
+  - test
+  - build
+  - deploy-staging
+  - deploy-production
+
+variables:
+  BUN_VERSION: "1.2.5"
+  TURBO_CACHE_DIR: ".turbo"
+
+default:
+  image: oven/bun:1.2.5
+  cache:
+    key:
+      files:
+        - bun.lock
+    paths:
+      - node_modules/
+      - .turbo/
+    policy: pull-push
+
+.install_deps: &install_deps
+  - bun install --frozen-lockfile
+
+# ---------------------------------------------------------------------------
+# Lint
+# ---------------------------------------------------------------------------
+lint:
+  stage: lint
+  before_script:
+    - *install_deps
+  script:
+    - bunx oxlint .
+    - bunx tsgo --noEmit
+    - bunx oxfmt --check .
+    - bunx eslint --no-eslintrc --plugin react-native-a11y --ext .tsx,.jsx apps/
+
+lint:commitlint:
+  stage: lint
+  before_script:
+    - *install_deps
+  script:
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git log --format='%s' origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME..HEAD | while read -r msg; do
+          echo "$msg" | bunx commitlint
+        done
+      fi
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# ---------------------------------------------------------------------------
+# Test
+# ---------------------------------------------------------------------------
+test:
+  stage: test
+  needs: ["lint"]
+  before_script:
+    - *install_deps
+  script:
+    - bun run test -- --coverage
+  artifacts:
+    when: always
+    paths:
+      - coverage/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+    expire_in: 7 days
+  coverage: '/All files[^|]*\|[^|]*\s+([\d.]+)/'
+
+# ---------------------------------------------------------------------------
+# Build
+# ---------------------------------------------------------------------------
+build:
+  stage: build
+  needs: ["test"]
+  before_script:
+    - *install_deps
+  script:
+    - bun run build
+  artifacts:
+    paths:
+      - apps/*/dist/
+      - packages/*/dist/
+    expire_in: 1 day
+
+# ---------------------------------------------------------------------------
+# Deploy Staging (dev branch)
+# ---------------------------------------------------------------------------
+deploy-staging:supabase:
+  stage: deploy-staging
+  needs: ["build"]
+  before_script:
+    - *install_deps
+  script:
+    - bunx supabase link --project-ref "$SUPABASE_STAGING_PROJECT_REF"
+    - bunx supabase db push
+    - bunx supabase functions deploy --project-ref "$SUPABASE_STAGING_PROJECT_REF"
+  environment:
+    name: staging
+    url: https://staging.voir-ensemble.volcanly.me
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+
+deploy-staging:mobile:
+  stage: deploy-staging
+  needs: ["build"]
+  before_script:
+    - *install_deps
+    - npm install -g eas-cli
+  script:
+    - cd apps/mobile
+    - eas build --profile staging --platform all --non-interactive
+    - eas update --branch staging --message "Staging build $CI_COMMIT_SHORT_SHA"
+  environment:
+    name: staging
+    url: https://staging.voir-ensemble.volcanly.me
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+
+# ---------------------------------------------------------------------------
+# Deploy Production (manual gate on dev branch)
+# ---------------------------------------------------------------------------
+deploy-production:supabase:
+  stage: deploy-production
+  needs: ["build"]
+  before_script:
+    - *install_deps
+  script:
+    - bunx supabase link --project-ref "$SUPABASE_PRODUCTION_PROJECT_REF"
+    - bunx supabase db push
+    - bunx supabase functions deploy --project-ref "$SUPABASE_PRODUCTION_PROJECT_REF"
+  environment:
+    name: production
+    url: https://voir-ensemble.volcanly.me
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+      when: manual
+      allow_failure: false
+
+deploy-production:mobile:
+  stage: deploy-production
+  needs: ["deploy-production:supabase"]
+  before_script:
+    - *install_deps
+    - npm install -g eas-cli
+  script:
+    - cd apps/mobile
+    - eas build --profile production --platform all --non-interactive
+    - eas submit --profile production --platform all --non-interactive
+  environment:
+    name: production
+    url: https://voir-ensemble.volcanly.me
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+      when: manual
+      allow_failure: false

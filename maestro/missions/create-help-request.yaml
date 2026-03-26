@@ -1,0 +1,105 @@
+# ---------------------------------------------------------------------------
+# Maestro E2E: Create help request flow (beneficiary)
+# Tests creating a new help request with all fields including urgent toggle.
+# ---------------------------------------------------------------------------
+appId: com.voirensemble.mobile
+name: "Creer une demande d'aide - parcours complet"
+
+---
+
+# Pre-condition: logged in as a beneficiary
+- launchApp
+- assertVisible:
+    id: "home-map"
+
+# Step 1: Tap the help request button
+- tapOn:
+    text: "Besoin d'un coup de main"
+- assertVisible:
+    text: "Nouvelle demande"
+
+# Step 2: Select a service category
+- tapOn:
+    text: "Transport"
+- assertVisible:
+    text: "Transport"
+
+- tapOn:
+    text: "Continuer"
+
+# Step 3: Choose text input mode (vs. voice)
+- tapOn:
+    text: "Texte"
+- assertVisible:
+    text: "Decrivez votre besoin"
+
+# Step 4: Fill in the description
+- tapOn:
+    id: "input-description"
+- inputText: "J'ai besoin d'aide pour me rendre a mon rendez-vous medical a l'hopital Saint-Louis demain matin. Le trajet est d'environ 3km depuis chez moi."
+
+# Step 5: Set date
+- tapOn:
+    id: "input-date"
+- tapOn:
+    text: "Demain"
+
+# Step 6: Set time slot
+- tapOn:
+    id: "input-time-start"
+- inputText: "09:00"
+
+- tapOn:
+    id: "input-time-end"
+- inputText: "10:30"
+
+# Step 7: Set meeting location
+- tapOn:
+    id: "input-location"
+- assertVisible:
+    text: "Choisir un lieu"
+
+# Type address and select from suggestions
+- tapOn:
+    id: "location-search"
+- inputText: "12 rue de la Paix, Paris"
+
+- tapOn:
+    id: "location-suggestion"
+    index: 0
+
+- tapOn:
+    text: "Confirmer le lieu"
+
+# Step 8: Toggle urgent mode
+- tapOn:
+    id: "toggle-urgent"
+
+- assertVisible:
+    text: "Urgent"
+    enabled: true
+
+# Step 9: Review summary screen
+- tapOn:
+    text: "Suivant"
+- assertVisible:
+    text: "Resume de la demande"
+
+# Verify summary content
+- assertVisible:
+    text: "Transport"
+- assertVisible:
+    text: "rendez-vous medical"
+- assertVisible:
+    text: "Urgent"
+
+# Step 10: Submit the request
+- tapOn:
+    text: "Envoyer la demande"
+
+# Step 11: Assert success feedback
+- assertVisible:
+    text: "Demande envoyee"
+    timeout: 5000
+- assertVisible:
+    text: "Un benevole sera bientot notifie"

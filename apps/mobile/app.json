@@ -1,0 +1,93 @@
+{
+  "expo": {
+    "name": "Voir Ensemble",
+    "slug": "voir-ensemble",
+    "scheme": "voir-ensemble",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F97316"
+    },
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.voirensemble.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "L'application a besoin de votre camera pour la verification d'identite.",
+        "NSMicrophoneUsageDescription": "L'application a besoin de votre micro pour enregistrer des messages vocaux.",
+        "NSLocationWhenInUseUsageDescription": "L'application utilise votre position pour trouver des benevoles proches.",
+        "NSPhotoLibraryUsageDescription": "L'application a besoin d'acceder a vos photos pour ajouter des images."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F97316"
+      },
+      "package": "com.voirensemble.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#F97316"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "L'application utilise votre position pour trouver des benevoles proches de vous."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "L'application a besoin de votre camera pour la verification d'identite."
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "L'application a besoin de votre micro pour enregistrer des messages vocaux."
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "L'application a besoin d'acceder a vos photos pour ajouter des images a vos demandes."
+        }
+      ],
+      "expo-font"
+    ],
+    "updates": {
+      "url": "https://u.expo.dev/YOUR_EAS_PROJECT_ID"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "YOUR_EAS_PROJECT_ID"
+      },
+      "supabaseUrl": "${EXPO_PUBLIC_SUPABASE_URL}",
+      "supabaseAnonKey": "${EXPO_PUBLIC_SUPABASE_ANON_KEY}"
+    }
+  }
+}

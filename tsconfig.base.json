@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "composite": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "verbatimModuleSyntax": false,
+    "paths": {
+      "@voir-ensemble/shared": ["./packages/shared/src/index.ts"],
+      "@voir-ensemble/shared/*": ["./packages/shared/src/*"],
+      "@voir-ensemble/ui": ["./packages/ui/src/index.ts"],
+      "@voir-ensemble/ui/*": ["./packages/ui/src/*"],
+      "@voir-ensemble/hooks": ["./packages/hooks/src/index.ts"],
+      "@voir-ensemble/hooks/*": ["./packages/hooks/src/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist", ".turbo", "coverage"]
+}
